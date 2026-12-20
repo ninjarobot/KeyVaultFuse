@@ -36,8 +36,7 @@ jobs:
       run: dotnet build -warnaserror --no-restore
     - name: Unit Tests
       run: dotnet run --project KeyVaultFuseTests/KeyVaultFuseTests.fsproj --summary
-    - name: Azure Login
-      uses: azure/login@v3.1.0
+    - uses: azure/login@v3.1.0
       with:
         client-id: ${{ secrets.AZURE_CLIENT_ID }}
         subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
@@ -47,8 +46,6 @@ jobs:
       run: |
         set -euo
         mkdir /tmp/kvfs
-        echo $KEYVAULT_URI
-        env | grep AZURE_
         sudo KeyVaultFuse/bin/Debug/net10.0/linux-arm64/KeyVaultFuse $KEYVAULT_URI /tmp/kvfs &
         sleep 5
         ls -l /tmp/kvfs/secrets/itest-secret1/value
