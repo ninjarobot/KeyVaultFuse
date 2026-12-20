@@ -47,7 +47,7 @@ jobs:
       run: |
         set -euo
         mkdir /tmp/kvfs
-        KeyVaultFuse/bin/Debug/net10.0/linux-arm64/KeyVaultFuse $KEYVAULT_URI /tmp/kvfs &
+        sudo KeyVaultFuse/bin/Debug/net10.0/linux-arm64/KeyVaultFuse $KEYVAULT_URI /tmp/kvfs &
         sleep 5
         ls -l /tmp/kvfs/secrets/itest-secret1/value
       env:
