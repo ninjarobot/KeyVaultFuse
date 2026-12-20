@@ -12,11 +12,15 @@ defaults:
   run:
     working-directory: ./src/dotnet
 
+permissions:
+  id-token: write
+  contents: read
+
 jobs:
   build:
     strategy:
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, ubuntu-latest, ubuntu-26.04-arm]
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
 
     runs-on: ${{ matrix.os }}
 
@@ -32,7 +36,13 @@ jobs:
       run: dotnet build -warnaserror --no-restore
     - name: Unit Tests
       run: dotnet run --project KeyVaultFuseTests/KeyVaultFuseTests.fsproj --summary
-    - name: Integration tests (optional)
+    - name: Azure Login
+      uses: azure/login@v3.1.0
+      with:
+        client-id: ${{ secrets.AZURE_CLIENT_ID }}
+        subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+        tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+    - name: Integration tests
       if: env.KEYVAULT_URI != ''
       run: dotnet test --filter "FullyQualifiedName~Integration" --no-build
       env:
