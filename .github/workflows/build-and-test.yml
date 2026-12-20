@@ -10,8 +10,11 @@ on:
 
 jobs:
   build:
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, ubuntu26.04, ubuntu-26.04-arm]
 
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
 
     defaults:
       run:
@@ -29,8 +32,34 @@ jobs:
     - name: Build
       run: dotnet build -warnaserror --no-restore
       working-directory: ./src/dotnet
-    - name: Test
+    - name: Unit Tests
       run: dotnet run --project KeyVaultFuseTests/KeyVaultFuseTests.fsproj --summary
+      working-directory: ./src/dotnet
+    - name: Integration tests (optional)
+      if: env.KEYVAULT_URI != ''
+      run: |
+        cd src/dotnet
+        dotnet test --filter "FullyQualifiedName~Integration" --no-build
+      working-directory: ./src/dotnet
+      env:
+        KEYVAULT_URI: ${{ secrets.KEYVAULT_URI }}
+
+  publish:
+
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: ./src/dotnet
+
+    steps:
+    - uses: actions/checkout@v7.0.1
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6.1.0
+      with:
+        global-json-file: global.json
+    - name: Restore dependencies
+      run: dotnet restore
       working-directory: ./src/dotnet
     - name: Publish arm64
       working-directory: ./src/dotnet/KeyVaultFuse
