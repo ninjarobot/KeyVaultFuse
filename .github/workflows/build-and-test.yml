@@ -33,7 +33,7 @@ jobs:
     - name: Restore dependencies
       run: dotnet restore
     - name: Build
-      run: dotnet build --project KeyVaultFuse/KeyVaultFuse.fsproj -warnaserror --no-restore -o bin
+      run: dotnet build KeyVaultFuse/KeyVaultFuse.fsproj -warnaserror --no-restore -o out
     - name: Unit Tests
       run: dotnet run --project KeyVaultFuseTests/KeyVaultFuseTests.fsproj --summary
     - uses: azure/login@v3.1.0
@@ -46,7 +46,7 @@ jobs:
       run: |
         set -euo
         mkdir /tmp/kvfs
-        sudo env HOME="$HOME" bin/KeyVaultFuse $KEYVAULT_URI /tmp/kvfs &
+        sudo env HOME="$HOME" out/KeyVaultFuse $KEYVAULT_URI /tmp/kvfs &
         sleep 5
         ls -l /tmp/kvfs/secrets/itest-secret1/value
         ls -laR /tmp/kvfs/secrets/itest-secret1/value
