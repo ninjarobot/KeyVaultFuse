@@ -37,7 +37,7 @@ module Config =
 [<Tests>]
 let integrationTests =
     testList "Integration Tests" [
-        testCase "Get secret from live vault" (fun _ ->
+        test "Get secret from live vault" {
             match Config.keyVaultUri with
             | None ->
                 // Skip test if no vault URI configured
@@ -52,26 +52,20 @@ let integrationTests =
                 let cred = DefaultAzureCredential()
                 let secretOptions = SecretClientOptions()
                 secretOptions.AddPolicy(serviceProvider.GetRequiredService<CachePolicy.KeyVaultCache>(), Azure.Core.HttpPipelinePosition.PerCall)
-                let client = new SecretClient(uri, cred, secretOptions)
+                let client = SecretClient(uri, cred, secretOptions)
                 
-                try
-                    // Attempt to get a test secret - if it exists, validate behavior
-                    let secret = client.GetSecret("itest-secret1")
-                    Expect.isNotNull secret.Value.Value "Secret value should not be null"
-                    Expect.isTrue secret.Value.Properties.CreatedOn.HasValue "Created date should be present"
-                    
-                    // Validate that we can list secret versions
-                    let versions = client.GetPropertiesOfSecretVersions("itest-secret1")
-                    let versionList = versions |> Seq.toList
-                    Expect.isGreaterThan versionList.Length 0 "Should have at least one secret version"
-                    
-                with
-                | :? Azure.RequestFailedException as ex when ex.Status = 404 ->
-                    // Secret doesn't exist yet - skip gracefully
-                    ()
-        )
+                // Attempt to get a test secret - if it exists, validate behavior
+                let secret = client.GetSecret("itest-secret1")
+                Expect.isNotNull secret.Value.Value "Secret value should not be null"
+                Expect.isTrue secret.Value.Properties.CreatedOn.HasValue "Created date should be present"
+                
+                // Validate that we can list secret versions
+                let versions = client.GetPropertiesOfSecretVersions("itest-secret1")
+                let versionList = versions |> Seq.toList
+                Expect.isGreaterThan versionList.Length 0 "Should have at least one secret version"
+        }
         
-        testCase "List secrets with cache policy" (fun _ ->
+        test "List secrets with cache policy" {
             match Config.keyVaultUri with
             | None ->
                 ()
@@ -85,20 +79,15 @@ let integrationTests =
                 let cred = DefaultAzureCredential()
                 let secretOptions = SecretClientOptions()
                 secretOptions.AddPolicy(serviceProvider.GetRequiredService<CachePolicy.KeyVaultCache>(), Azure.Core.HttpPipelinePosition.PerCall)
-                let client = new SecretClient(uri, cred, secretOptions)
+                let client = SecretClient(uri, cred, secretOptions)
                 
-                try
-                    let secrets = client.GetPropertiesOfSecrets()
-                    let secretList = secrets |> Seq.toList
-                    // Should not fail; may be empty if vault is empty
-                    Expect.isNotNull (box secretList) "Secret list should not be null"
-                with
-                | :? Azure.RequestFailedException as ex when ex.Status = 403 || ex.Status = 404 ->
-                    // Access denied or vault not accessible - skip gracefully
-                    ()
-        )
+                let secrets = client.GetPropertiesOfSecrets()
+                let secretList = secrets |> Seq.toList
+                // Should not fail; may be empty if vault is empty
+                Expect.isNotNull (box secretList) "Secret list should not be null"
+        }
         
-        testCase "Cache policy caches repeated secret reads" (fun _ ->
+        test "Cache policy caches repeated secret reads" {
             match Config.keyVaultUri with
             | None ->
                 ()
@@ -112,17 +101,13 @@ let integrationTests =
                 let cred = DefaultAzureCredential()
                 let secretOptions = SecretClientOptions()
                 secretOptions.AddPolicy(serviceProvider.GetRequiredService<CachePolicy.KeyVaultCache>(), Azure.Core.HttpPipelinePosition.PerCall)
-                let client = new SecretClient(uri, cred, secretOptions)
+                let client = SecretClient(uri, cred, secretOptions)
                 
-                try
-                    // First read
-                    let secret1 = client.GetSecret("itest-secret1")
-                    // Second read should hit cache
-                    let secret2 = client.GetSecret("itest-secret1")
-                    
-                    Expect.equal secret1.Value.Value secret2.Value.Value "Cached read should return same value"
-                with
-                | :? Azure.RequestFailedException as ex when ex.Status = 404 ->
-                    ()
-        )
+                // First read
+                let secret1 = client.GetSecret("itest-secret1")
+                // Second read should hit cache
+                let secret2 = client.GetSecret("itest-secret1")
+                
+                Expect.equal secret1.Value.Value secret2.Value.Value "Cached read should return same value"
+        }
     ]
