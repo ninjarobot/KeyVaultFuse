@@ -33,7 +33,7 @@ jobs:
     - name: Restore dependencies
       run: dotnet restore
     - name: Build
-      run: dotnet build -warnaserror --no-restore -o bin
+      run: dotnet build --project KeyVaultFuse/KeyVaultFuse.fsproj -warnaserror --no-restore -o bin
     - name: Unit Tests
       run: dotnet run --project KeyVaultFuseTests/KeyVaultFuseTests.fsproj --summary
     - uses: azure/login@v3.1.0
