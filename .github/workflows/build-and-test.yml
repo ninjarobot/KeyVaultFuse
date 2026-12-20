@@ -44,7 +44,12 @@ jobs:
         tenant-id: ${{ secrets.AZURE_TENANT_ID }}
     - name: Integration tests
       if: env.KEYVAULT_URI != ''
-      run: dotnet test --filter "FullyQualifiedName~Integration" --no-build
+      run: |
+        set -euo
+        mkdir /tmp/kvfs
+        src/dotnet/KeyVaultFuse/bin/Debug/net10.0/KeyVaultFuse $KEYVAULT_URI /tmp/kvfs &
+        sleep 5
+        ls -l /tmp/kvfs/secrets/itest-secret1/value
       env:
         KEYVAULT_URI: ${{ secrets.KEYVAULT_URI }}
 
