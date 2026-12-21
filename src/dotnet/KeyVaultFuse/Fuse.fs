@@ -19,6 +19,8 @@ OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 namespace KeyVaultFuse
 
 open System
+open System.IO
+open System.Reflection
 open System.Runtime.InteropServices
 open Stat
 
@@ -182,7 +184,7 @@ module Fuse =
             val mutable lseek: nativeint
         end
 
-    [<DllImport("libfuse3.so.3", CallingConvention = CallingConvention.Cdecl)>]
+    [<DllImport("libfuse3", CallingConvention = CallingConvention.Cdecl)>]
     extern int fuse_main_real(int argc, string[] argv, IntPtr op, int64 size, IntPtr private_data)
 
     type fuse_log_level =
@@ -199,3 +201,19 @@ module Fuse =
     //extern void fuse_log(fuse_log_level level, string fmt);
     let fuse_log(level, fmt:string) =
         System.Console.WriteLine(fmt)
+
+type ImportResolver =
+    
+    static let libFuseResolver =
+        DllImportResolver(fun libraryName assembly searchPath ->
+            if libraryName <> "libfuse3" then
+                NativeLibrary.Load(libraryName, assembly, searchPath)
+            else
+                match NativeLibrary.TryLoad("libfuse3.so.3", assembly, searchPath) with
+                | true, ptr -> ptr
+                | false, _ ->
+                    match NativeLibrary.TryLoad("libfuse3.so.4", assembly, searchPath) with
+                    | true, ptr -> ptr
+                    | false, _ -> raise (DllNotFoundException "Unable to locate libfuse3.so.3 or libfuse3.so.4")
+        )
+    static member LibFuseResolver = libFuseResolver
