@@ -3,6 +3,7 @@ name: dotnet build and test
 on:
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
   pull_request:
     branches: [ main ]
   schedule:
@@ -14,7 +15,7 @@ defaults:
 
 permissions:
   id-token: write
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -92,16 +93,39 @@ jobs:
     - name: Publish arm64
       working-directory: ./src/dotnet/KeyVaultFuse
       run: dotnet publish -c Release -r linux-arm64 -o ./bin/publish/linux-arm64
-    - name: Archive arm64
+    - name: Print sha256 (arm64)
+      run: sha256sum KeyVaultFuse/bin/publish/linux-arm64/KeyVaultFuse
+    - name: Stage arm64 asset
+      run: |
+        mkdir -p "$GITHUB_WORKSPACE/release-assets"
+        cp KeyVaultFuse/bin/publish/linux-arm64/KeyVaultFuse "$GITHUB_WORKSPACE/release-assets/KeyVaultFuse-linux-arm64"
+    - name: Upload arm64 artifact
       uses: actions/upload-artifact@v7.0.2
       with:
-        name: linux-arm64
-        path: ./src/dotnet/KeyVaultFuse/bin/publish/linux-arm64
+        name: KeyVaultFuse-linux-arm64
+        path: release-assets/KeyVaultFuse-linux-arm64
+        if-no-files-found: error
     - name: Publish x64
       working-directory: ./src/dotnet/KeyVaultFuse
       run: dotnet publish -c Release -r linux-x64 -o ./bin/publish/linux-x64
-    - name: Archive x64
+    - name: Print sha256 (x64)
+      run: sha256sum KeyVaultFuse/bin/publish/linux-x64/KeyVaultFuse
+    - name: Stage x64 asset
+      run: cp KeyVaultFuse/bin/publish/linux-x64/KeyVaultFuse "$GITHUB_WORKSPACE/release-assets/KeyVaultFuse-linux-x64"
+    - name: Upload x64 artifact
       uses: actions/upload-artifact@v7.0.2
       with:
-        name: linux-x64
-        path: ./src/dotnet/KeyVaultFuse/bin/publish/linux-x64
+        name: KeyVaultFuse-linux-x64
+        path: release-assets/KeyVaultFuse-linux-x64
+        if-no-files-found: error
+    - name: Attach assets to release
+      if: startsWith(github.ref, 'refs/tags/v')
+      uses: softprops/action-gh-release@v3.1.0
+      with:
+        files: |
+          release-assets/KeyVaultFuse-linux-arm64
+          release-assets/KeyVaultFuse-linux-x64
+        fail_on_unmatched_files: true
+        generate_release_notes: true
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
