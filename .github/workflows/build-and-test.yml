@@ -25,6 +25,8 @@ jobs:
             rid: linux-arm64
           - os: ubuntu-24.04
             rid: linux-x64
+          - os: ubuntu-latest
+            rid: linux-x64
       fail-fast: false
 
     runs-on: ${{ matrix.os }}
