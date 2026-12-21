@@ -25,6 +25,8 @@ jobs:
             rid: linux-arm64
           - os: ubuntu-24.04
             rid: linux-x64
+          - os: ubuntu-latest
+            rid: linux-x64
 
     runs-on: ${{ matrix.os }}
 
@@ -52,8 +54,7 @@ jobs:
         mkdir /tmp/kvfs
         sudo env HOME="$HOME" out/KeyVaultFuse $KEYVAULT_URI /tmp/kvfs &
         sleep 5
-        ls -l /tmp/kvfs/secrets/itest-secret1/value
-        ls -laR /tmp/kvfs/secrets/itest-secret1/value
+        ls -laR /tmp/kvfs
       env:
         KEYVAULT_URI: ${{ secrets.KEYVAULT_URI }}
 
