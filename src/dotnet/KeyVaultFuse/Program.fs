@@ -19,6 +19,7 @@ OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 namespace KeyVaultFuse
 
 open System
+open System.Reflection
 open System.Runtime.InteropServices
 open Azure.Security.KeyVault.Certificates
 open Azure.Security.KeyVault.Keys
@@ -85,10 +86,11 @@ module Program =
     [<EntryPoint>]
     let main args =
 
-        if args.Length = 0 then
+        if args.Length < 2 then
             Console.Error.WriteLine "Usage: KeyVaultFuse <vaultUrl> <mount>"
             -1
         else
+            NativeLibrary.SetDllImportResolver(Assembly.GetExecutingAssembly(), ImportResolver.LibFuseResolver)
             let ret =
                 ServiceCollection()
                     .AddSingleton<FuseHost>()

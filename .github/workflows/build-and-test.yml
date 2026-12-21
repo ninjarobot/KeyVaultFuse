@@ -25,6 +25,10 @@ jobs:
             rid: linux-arm64
           - os: ubuntu-24.04
             rid: linux-x64
+          - os: ubuntu-26.04-arm
+            rid: linux-arm64
+          - os: ubuntu-latest
+            rid: linux-x64
 
     runs-on: ${{ matrix.os }}
 
@@ -48,7 +52,17 @@ jobs:
     - name: Integration tests
       if: env.KEYVAULT_URI != ''
       run: |
-        set -e
+        set -euxo pipefail
+        FUSE_PID=""
+        cleanup() {
+          sudo fusermount3 -u -z /tmp/kvfs 2>/dev/null || sudo umount -l /tmp/kvfs 2>/dev/null || true
+          if [ -n "$FUSE_PID" ]; then 
+            kill "$FUSE_PID" 2>/dev/null || true
+            wait "$FUSE_PID" 2>/dev/null || true
+          fi
+        }
+        trap cleanup EXIT
+        trap 'cleanup; exit 143' TERM INT
         mkdir /tmp/kvfs
         sudo env HOME="$HOME" out/KeyVaultFuse $KEYVAULT_URI /tmp/kvfs &
         FUSE_PID=$!
