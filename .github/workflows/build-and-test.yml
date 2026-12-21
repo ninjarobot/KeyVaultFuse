@@ -60,7 +60,7 @@ jobs:
         mountpoint -q /tmp/kvfs
         ls -lR /tmp/kvfs
         # Make sure expected file exists
-        ls -l /tmp/kvfs/secret/itest-secret1/value
+        ls -l /tmp/kvfs/secrets/itest-secret1/value
       env:
         KEYVAULT_URI: ${{ secrets.KEYVAULT_URI }}
 
