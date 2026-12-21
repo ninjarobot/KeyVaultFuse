@@ -25,6 +25,7 @@ jobs:
             rid: linux-arm64
           - os: ubuntu-24.04
             rid: linux-x64
+      fail-fast: false
 
     runs-on: ${{ matrix.os }}
 
@@ -51,9 +52,15 @@ jobs:
         set -e
         mkdir /tmp/kvfs
         sudo env HOME="$HOME" out/KeyVaultFuse $KEYVAULT_URI /tmp/kvfs &
-        sleep 5
+        FUSE_PID=$!
+        for i in $(seq 1 30); do
+          mountpoint -q /tmp/kvfs && break
+          sleep 1
+        done
+        mountpoint -q /tmp/kvfs
         ls -lR /tmp/kvfs
-        test -f /tmp/kvfs/secret/itest-secret1/value
+        # Make sure expected file exists
+        ls -l /tmp/kvfs/secret/itest-secret1/value
       env:
         KEYVAULT_URI: ${{ secrets.KEYVAULT_URI }}
 
