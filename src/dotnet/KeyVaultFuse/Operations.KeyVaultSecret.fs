@@ -512,3 +512,4 @@ type KeyVaultSecretFuse =
     static member ReadDelegate = secretsReadFileDelegateInstance
     static member OpenDelegate = openDelegateInstance
     static member WriteDelegate = writeDelegateInstance
+    static member InitDelegate = initDelegateInstance
