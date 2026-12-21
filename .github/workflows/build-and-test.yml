@@ -50,11 +50,15 @@ jobs:
     - name: Integration tests
       if: env.KEYVAULT_URI != ''
       run: |
-        set -euo
+        set -e
         mkdir /tmp/kvfs
         sudo env HOME="$HOME" out/KeyVaultFuse $KEYVAULT_URI /tmp/kvfs &
         sleep 5
-        ls -laR /tmp/kvfs
+        ls -lR /tmp/kvfs
+        if [[ ! -e "/tmp/kvfs/secret/itest-secret1/value" ]]; then
+          echo "Error: secret file does not exist: $file" >&2
+          exit 1
+        fi
       env:
         KEYVAULT_URI: ${{ secrets.KEYVAULT_URI }}
 
