@@ -46,7 +46,7 @@ jobs:
     - name: Unit Tests
       run: dotnet run --project KeyVaultFuseTests/KeyVaultFuseTests.fsproj --summary
     - uses: azure/login@v3.1.0
-      if: github.event_name != 'schedule' && env.KEYVAULT_URI != '' && (github.event_name != 'push' || !startsWith(github.ref, 'refs/tags/'))
+      if: github.event_name != 'schedule' && (github.event_name != 'push' || !startsWith(github.ref, 'refs/tags/'))
       with:
         client-id: ${{ secrets.AZURE_CLIENT_ID }}
         subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
